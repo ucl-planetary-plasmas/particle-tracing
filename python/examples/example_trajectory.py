@@ -4,8 +4,7 @@ import numpy as np
 from scipy.io import savemat
 import matplotlib.pyplot as plt
 
-from pymagdisc.tracer.mdbtracer import MDBTracer
-
+from ..pymagdisc.tracer.mdbtracer import MDBTracer
 
 if __name__ == "__main__":
     ### Change the following set of parameters
@@ -13,15 +12,15 @@ if __name__ == "__main__":
     # magnetodisc mat-file (rmp60 for compressed, rmp90 for expanded models)
     mdfile = "jup_mdisc_kh3e7_rmp90.mat"
     # particle type (select: p, e, O+, O++, S+, S++, S+++)
-    partype = "S+"
+    partype = "e"
     # initial energy (in MeV)
-    Ep = 25
+    Ep = 1
     # initial equatorial distance (in Jovian radii)
     Ri = 70
     # initial pitch angle (in degrees)
-    ai = 10
+    ai = 0.1
     # run for x dipole bounce periods (modify the third element)
-    timespec = [0, 0, 20, 0]
+    timespec = [0, 0, 1, 0]
     # number of Boris iterations per gyroperiod (~ points used per bounce)
     npertc = 20
     # Type 'exp' for expanded or 'comp' for compressed magnetosphere models
@@ -56,7 +55,7 @@ if __name__ == "__main__":
     results_dir.mkdir(exist_ok=True)
 
     # Save output data
-    output_path = results_dir / f"{savefile}.mat"
+    output_path = results_dir / f"{savefile}"
     savemat(output_path, res)
 
     # Plot the trajectory of the particle
@@ -77,8 +76,8 @@ if __name__ == "__main__":
     plt.show()
 
     for i in range(0, len(res["tb"])):
-        if np.sqrt((res["Zb"][i]) ** 2 + (res["Rcylb"][i]) ** 2) / res["Re"] <= 1.0:
-            print("Particle lost !")
+        if res["Rtotb"][i]<= res["Re"]:
+            print("Particle lost in planet!")
 
     fig = plt.figure(figsize=(4, 4), dpi=120)
     plt.plot(res["tb"] / 60, res["aib"], label="B")
