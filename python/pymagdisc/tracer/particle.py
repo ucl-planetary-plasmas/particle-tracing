@@ -1,5 +1,6 @@
 import numpy as np
-from ...pymagdisc.tracer.si_constants import e, eV, c, mp, me, amu
+from pymagdisc.tracer.si_constants import e, eV, c, mp, me, amu
+# from ...pymagdisc.tracer.si_constants import e, eV, c, mp, me, amu
 
 
 class Particle:
