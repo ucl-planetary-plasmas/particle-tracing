@@ -1,5 +1,5 @@
 import numpy as np
-from pymagdisc.tracer.si_constants import e, eV, c, mp, me, amu
+from ...pymagdisc.tracer.si_constants import e, eV, c, mp, me, amu
 
 
 class Particle:
@@ -36,16 +36,16 @@ class Particle:
             self.qp = 3 * e
 
         # Basic velocity and energy calculations
-        self.EMeV = Ep * 1e6 * eV  # particle energy in MeV
-        self.vpc = np.sqrt(2 / self.mp * self.EMeV)  # classic velocity
+        self.Ek = Ep * 1e6 * eV  # particle kinetic energy in J
+        self.vpc = np.sqrt(2 * self.Ek / self.mp)  # classic velocity
         print(
             f"classic v = {self.vpc:.4g} m/s; E={0.5 * self.mp * self.vpc**2 / (1e6 * eV):.4g} MeV"
         )
 
         self.vpr = (
             c
-            * np.sqrt(self.EMeV * (self.EMeV + 2 * self.mp * c**2))
-            / (self.EMeV + self.mp * c**2)
+            * np.sqrt(self.Ek * (self.Ek + 2 * self.mp * c**2))
+            / (self.Ek+ self.mp * c**2)
         )  # relativistic velocity
 
         print(
