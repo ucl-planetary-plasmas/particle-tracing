@@ -1,14 +1,14 @@
-from pymagdisc.data.load_data import load_model
-from pymagdisc.bfield.magneticField3D import (
+from ...pymagdisc.data.load_data import load_model
+from ...pymagdisc.bfield.magneticField3D import (
     mdiscMagneticField3D,
     dipoleMagneticField3D,
     magneticFieldInterpolator,
 )
-from pymagdisc.tracer.particle import Particle
-from pymagdisc import config
-from pymagdisc.tracer.si_constants import eV, c
-from pymagdisc.tracer.getbounceperiod import getbounceperiod
-from pymagdisc.tracer.getdriftperiod import getdriftperiod
+from ...pymagdisc.tracer.particle import Particle
+from ...pymagdisc import config
+from ...pymagdisc.tracer.si_constants import eV, c
+from ...pymagdisc.tracer.getbounceperiod import getbounceperiod
+from ...pymagdisc.tracer.getdriftperiod import getdriftperiod
 import numpy as np
 from scipy.optimize import fsolve
 from scipy.interpolate import interp1d
@@ -98,7 +98,7 @@ class MDBTracer:
 
     def load_data(self):
         # load data
-        self.MD = load_model(f"{config.PATH_TO_DATA}{self.mdfile}")
+        self.MD = load_model(f"data/{self.mdfile}")
         self.Re = float(self.MD["planet"]["r0"])  # Planet's equatorial radius in m
         self.Omega = self.MD["planet"]["Omega"]  # Planet's angular velocity
         self.Omega = self.Omega * interp1d(
@@ -262,6 +262,8 @@ class MDBTracer:
                 Xf[i, :3], 0.5 * (Xf[i, 3:6] + Xf[i + 1, 3:6])
             )
 
+
+
         # print(Xgb[:5,:]/self.Re)
         # print(rgb[:5,:]/self.Re)
         # print(Xgf[:5,:]/self.Re)
@@ -277,7 +279,7 @@ class MDBTracer:
         Zgb = Xgb[:, 2]
         Rgcylb = np.sqrt(Xgb[:, 0] ** 2 + Xgb[:, 1] ** 2)
         Rgtotb = np.sqrt(Xgb[:, 0] ** 2 + Xgb[:, 1] ** 2 + Xgb[:, 2] ** 2)
-        Zgf = Xf[:, 2]
+        Zgf = Xgf[:, 2]
         Rgcylf = np.sqrt(Xgf[:, 0] ** 2 + Xgf[:, 1] ** 2)
         Rgtotf = np.sqrt(Xgf[:, 0] ** 2 + Xgf[:, 1] ** 2 + Xgf[:, 2] ** 2)
 
@@ -290,32 +292,44 @@ class MDBTracer:
         v2f = np.sum(Xf[:, 3:6] ** 2, axis=1)
 
         # Eb = 1/2*self.par.mp * v2b / eV;  # classic
-        Eb = (1 / np.sqrt(1 - v2b / c**2) - 1) * self.par.mp * c**2 / eV  # relativistic
+        # Eb = (1 / np.sqrt(1 - v2b / c**2) - 1) * self.par.mp * c**2 / eV  # relativistic
 
-        Ef1 = (1 / np.sqrt(1 - v2f / c**2) - 1) * self.par.mp * c**2 / eV
+        # Ef = (1 / np.sqrt(1 - v2f / c**2) - 1) * self.par.mp * c**2 / eV
         # Only valid for Omega along z-axis
         # Ef2 = -.5*mp*Omega^2*Rcylf.^2/eV; % relativistic
-        Ef2 = (
-            -0.5
-            * self.par.mp
-            * (np.dot(self.Omp, self.Omp) * Rtotf**2 - np.dot(Xf[:, :3], self.Omp) ** 2)
-            / eV
-        )  # relativistic
+        # Ef2 = (
+        #     -0.5
+        #     * self.par.mp
+        #     * (np.dot(self.Omp, self.Omp) * Rtotf**2 - np.dot(Xf[:, :3], self.Omp) ** 2)
+        #     / eV
+        # )  # relativistic
         # Adjust potential energy of rotation so that minimum is zero
-        Ef2 = Ef2 - np.min(Ef2)
-        Ef = Ef1 + Ef2
+        # Ef2 = Ef2 - np.min(Ef2)
+        # Ef = Ef1 + Ef2
+        Eb = self.par.mp * c**2 / np.sqrt(1 - v2b / c**2)
+        Ef = self.par.mp * c**2 / np.sqrt(1 - v2f / c**2)
 
         # mean and variance
         meanEb = np.mean(Eb)
         stdEb = np.std(Eb, ddof=1)
         print(
-            f"<Eb> = {(meanEb / 1e6):10g} MeV, std(E) = {stdEb:10g} eV std(E)/<Eb> = {stdEb / meanEb:10g}"
+            f"<Eb> = {(meanEb / (1e6*eV)):10g} MeV, std(E) = {stdEb/eV:10g} eV std(E)/<Eb> = {stdEb / meanEb:10g}"
         )
         meanEf = np.mean(Ef)
         stdEf = np.std(Ef, ddof=1)
         print(
-            f"<Ef> = {(meanEf / 1e6):10g} MeV, std(E) = {stdEf:10g} eV std(E)/<Ef> = {stdEf / meanEf:10g}"
+            f"<Ef> = {(meanEf / (1e6*eV)):10g} MeV, std(E) = {stdEf/eV:10g} eV std(E)/<Ef> = {stdEf / meanEf:10g}"
         )
+        # varEk = self.par.mp * (v2f[-1] - v2f[0]) / 2
+        # varEk = Eb[-1] - Eb[0]
+        # Welec = self.par.qp * 1e-5 * (Xb[-1, 0] - Xb[0, 0])
+        # errE = (varEk - Welec) / Welec
+        # print(f"<Eb,final - Eb,init> = {varEk / (1e6*eV)} MeV and <Welec> = {Welec / (1e6*eV)} MeV, <varEk - Wlec>/<Welec> = {errE}")
+
+        varEk = Ef[-1] - Ef[0]
+        Welec = self.par.qp * 1e-5 * (Xf[-1, 0] - Xf[0, 0])
+        errE = (varEk - Welec) / Welec
+        print(f"<Ef,final - Ef,init> = {varEk / (1e6*eV)} MeV and <Welec> = {Welec / (1e6*eV)} MeV, <varEk - Wlec>/<Welec> = {errE}")
 
         # Compute b dot gradB and mu for Full Dynamic Boris
         Bb, gradBb = mdiscMagneticField3D(
@@ -405,8 +419,8 @@ class MDBTracer:
 
         return {
             "mdfile": self.mdfile,
-            "Re": self.Re,
-            "Be": self.Be,
+            "Re": self.Re,#planet radius
+            "Be": self.Be,#B at equator surf
             "partype": self.partype,
             "par": self.par,
             "Ep": Ep,
@@ -416,21 +430,21 @@ class MDBTracer:
             "Omp": self.Omp,
             "timespec": timespec,
             "npertc": self.npertc,
-            "Tc": Tc,
+            "Tc": Tc,#gyropaeriod at equator or average
             "Tb": Tb,
             "Td": Td,
-            "Lm": Lm,
-            "rg": rg,
+            "Lm": Lm,#lambda mirror
+            "rg": rg,#gyroradius
             "tb": tb,
-            "Xb": Xb,
-            "Xf": Xf,
-            "Xgb": Xgb,
-            "rgb": rgb,
+            "Xb": Xb,#boris
+            "Xf": Xf,#boris full
+            "Xgb": Xgb,#guiding centre coord
+            "rgb": rgb,#gyroradius inst
             "Xgf": Xgf,
             "rgf": rgf,
             "Zb": Zb,
             "Rcylb": Rcylb,
-            "Rtotb": Rtotb,
+            "Rtotb": Rtotb,#distance to planet
             "Eb": Eb,
             "muib": muib,
             "aib": aib,
@@ -454,7 +468,7 @@ class MDBTracer:
             "Bf": Bf,
             "bf": bf,
             "gradBf": gradBf,
-            "BgBf": BgBf,
+            "BgBf": BgBf,#directional derivative B grad B
             "Vparf": Vparf,
             "Vperf": Vperf,
             "Vper2f": Vper2f,
@@ -473,54 +487,6 @@ class MDBTracer:
             "dtdf": dtdf,
             "fitlonf": fitlonf,
         }
-
-    def FullBorisIter(self, r, h):
-        r = np.array(r)
-
-        x, y, z, vx, vy, vz = r
-
-        B, _ = mdiscMagneticField3D(
-            [x / self.Re, y / self.Re, z / self.Re],
-            MD=self.MD,
-            interpolator=self.interpolator,
-        )
-
-        Bxyz = np.array([B[0], B[1], B[2]])
-
-        fac = self.par.qOverM / self.par.gamma
-
-        # T = -[Bx,By,Bz]'/sqrt(B{4}*tan(\theta/2.0) = qB/m\Delta{t}/2;
-        T = fac * Bxyz * h / 2
-        S = 2.0 * T / (1 + np.dot(T, T))
-
-        V = np.array([vx, vy, vz])
-        R = np.array([x, y, z])
-
-        # https://en.wikipedia.org/wiki/Centrifugal_force
-        # Centrifugal force dv/dt = -\omega x (\omega x r)
-        # Only valid for Omega along z-axis
-        # dV = Omega^2*[x,y,0]'*h/2;
-        dV = -np.cross(self.Omp, np.cross(self.Omp, R)) * h / 2
-        # https://en.wikipedia.org/wiki/Coriolis_force
-        # Coriolis force dv/dt = - 2 \omega x dr/dt
-        # Only valid for Omega along z-axis
-        # dV = -2*Omega*[-vy,vx,0]'*h/2;
-        # dV = -2*cross(Omp,V)*h/2;
-        # Centrifugal and Coriolis forces
-        # Only valid for Omega along z-axis
-        # dV = (Omega*[x,y,0]'*h/2 -2*Omega*[-vy,vx,0]')*h/2;
-        # dV = -cross(Omp,cross(Omp,R))*h/2-2*cross(Omp,V)*h/2;
-
-        vm = V + dV
-        vp = vm + np.cross(vm, T)
-        vp = vm + np.cross(vp, S)
-        V = vp + dV
-
-        R = R + V * h
-
-        rn = np.concatenate([R, V])
-
-        return rn
 
     def BorisIter(self, r, h):
         r = np.array(r)
@@ -551,6 +517,92 @@ class MDBTracer:
 
         rn = np.concatenate([R, V])
 
+        return rn
+
+
+    def FullBorisIter(self, r, h):
+        r = np.array(r)
+
+        x, y, z, vx, vy, vz = r
+
+        B, _ = mdiscMagneticField3D(
+            [x / self.Re, y / self.Re, z / self.Re],
+            MD=self.MD,
+            interpolator=self.interpolator,
+        )
+        Bxyz = np.array([B[0], B[1], B[2]])
+        Exyz = np.array([1e-5, 0, 0])
+        V = np.array([vx, vy, vz])
+        R = np.array([x, y, z])
+
+        ammag = np.sqrt(1 - (V[0]**2+V[1]**2+V[2]**2)/c**2)
+        V /= ammag
+        fac = self.par.qOverM * h / 2
+        dVE = fac * Exyz
+        V += dVE
+
+        ammag = np.sqrt(1 + (V[0]**2+V[1]**2+V[2]**2)/c**2)
+        T = fac * Bxyz / ammag
+        S = 2 * T / (1 + np.dot(T, T))
+        Vi = V + np.cross(V, T)
+        Vi = V + np.cross(Vi, S)
+        V = Vi + dVE
+        ammag = np.sqrt(1 + (V[0]**2+V[1]**2+V[2]**2)/c**2)
+        V /= ammag
+
+        # T = -[Bx,By,Bz]'/sqrt(B{4}*tan(\theta/2.0) = qB/m\Delta{t}/2;
+        # https://en.wikipedia.org/wiki/Centrifugal_force
+        # Centrifugal force dv/dt = -\omega x (\omega x r)
+        # Only valid for Omega along z-axis
+        # dV = Omega^2*[x,y,0]'*h/2;
+        # dV = -np.cross(self.Omp, np.cross(self.Omp, R)) * h / 2
+        # https://en.wikipedia.org/wiki/Coriolis_force
+        # Coriolis force dv/dt = - 2 \omega x dr/dt
+        # Only valid for Omega along z-axis
+        # dV = -2*Omega*[-vy,vx,0]'*h/2;
+        # dV = -2*cross(Omp,V)*h/2;
+        # Centrifugal and Coriolis forces
+        # Only valid for Omega along z-axis
+        # dV = (Omega*[x,y,0]'*h/2 -2*Omega*[-vy,vx,0]')*h/2;
+        # dV = -cross(Omp,cross(Omp,R))*h/2-2*cross(Omp,V)*h/2;
+        # Exyz = np.cross(Bxyz, V)
+        
+
+        R = R + V * h
+        rn = np.concatenate([R, V])
+        return rn
+
+    def BorisIterVay(self, r, h):
+        r = np.array(r)
+
+        x, y, z, vx, vy, vz = r
+
+        B, _ = mdiscMagneticField3D(
+            [x / self.Re, y / self.Re, z / self.Re],
+            MD=self.MD,
+            interpolator=self.interpolator,
+        )
+        Bxyz = np.array([B[0], B[1], B[2]])
+        Exyz = np.array([1e-5, 0, 0])
+        V = np.array([vx, vy, vz])
+        R = np.array([x, y, z])
+
+        ammag = np.sqrt(1 - (V[0]**2+V[1]**2+V[2]**2)/c**2)
+        V /= ammag
+        fac = self.par.qOverM * h / 2
+        dVE, dVB = fac * Exyz, fac * Bxyz
+        V += 2 * dVE + ammag * np.cross(V, dVB)
+     
+        ammag = np.sqrt(1 + (V[0]**2+V[1]**2+V[2]**2)/c**2)
+        sigma = ammag**2 - (dVB[0]**2+dVB[1]**2+dVB[2]**2)
+        ammag = np.sqrt((sigma + np.sqrt(sigma**2 + 4 * (dVB[0]**2+dVB[1]**2+dVB[2]**2 + (np.dot(V, dVB) / c)**2)))/2)
+        T = dVB / ammag
+        s = 1 / (1 + np.dot(T, T))
+        V = s * (V + np.dot(V, T) * T + np.cross(V, T))
+        V /= ammag
+
+        R = R + V * h
+        rn = np.concatenate([R, V])
         return rn
 
     def BorisInit(self, r, h):
