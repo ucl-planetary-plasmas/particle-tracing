@@ -4,23 +4,26 @@ import numpy as np
 from scipy.io import savemat
 import matplotlib.pyplot as plt
 
-from ..pymagdisc.tracer.mdbtracer import MDBTracer
+from pymagdisc.tracer.mdbtracer import MDBTracer
+# from ..pymagdisc.tracer.mdbtracer import MDBTracer
 
 if __name__ == "__main__":
     ### Change the following set of parameters
 
     # magnetodisc mat-file (rmp60 for compressed, rmp90 for expanded models)
     mdfile = "jup_mdisc_kh3e7_rmp90.mat"
+    # electric field
+    E = [0, 0, 0]
     # particle type (select: p, e, O+, O++, S+, S++, S+++)
-    partype = "e"
-    # initial energy (in MeV)
-    Ep = 1
+    partype = "S+"
+    # initial kinetic energy (in MeV)
+    Ep = 25
     # initial equatorial distance (in Jovian radii)
     Ri = 70
     # initial pitch angle (in degrees)
-    ai = 0.1
+    ai = 10
     # run for x dipole bounce periods (modify the third element)
-    timespec = [0, 0, 1, 0]
+    timespec = [0, 0, 20, 0]
     # number of Boris iterations per gyroperiod (~ points used per bounce)
     npertc = 20
     # Type 'exp' for expanded or 'comp' for compressed magnetosphere models
@@ -39,6 +42,7 @@ if __name__ == "__main__":
 
     tracer = MDBTracer(
         mdfile=mdfile,
+        efield=E,
         partype=partype,
         Ep=Ep,
         Ri=Ri,
