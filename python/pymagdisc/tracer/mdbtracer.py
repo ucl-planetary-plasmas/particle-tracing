@@ -405,8 +405,8 @@ class MDBTracer:
 
         return {
             "mdfile": self.mdfile,
-            "Re": self.Re,
-            "Be": self.Be,
+            "Re": self.Re, # planet radius
+            "Be": self.Be, # planet surface equatorial field
             "partype": self.partype,
             "par": self.par,
             "EMeV": EMeV,
@@ -416,21 +416,21 @@ class MDBTracer:
             "Omp": self.Omp,
             "timespec": timespec,
             "npertc": self.npertc,
-            "Tc": Tc,
+            "Tc": Tc, # gyroperiod at equator
             "Tb": Tb,
             "Td": Td,
-            "Lm": Lm,
-            "rg": rg,
+            "Lm": Lm, # latitude mirror point
+            "rg": rg, # gyroradius at equator
             "tb": tb,
-            "Xb": Xb,
-            "Xf": Xf,
-            "Xgb": Xgb,
-            "rgb": rgb,
+            "Xb": Xb, # Boris integrator
+            "Xf": Xf, # full Boris integrator
+            "Xgb": Xgb, #  guiding centre 
+            "rgb": rgb, #  gyromotion
             "Xgf": Xgf,
             "rgf": rgf,
             "Zb": Zb,
             "Rcylb": Rcylb,
-            "Rtotb": Rtotb,
+            "Rtotb": Rtotb, # distance to planet centre
             "Eb": Eb,
             "muib": muib,
             "aib": aib,
@@ -439,7 +439,7 @@ class MDBTracer:
             "Bb": Bb,
             "bb": bb,
             "gradBb": gradBb,
-            "BgBb": BgBb,
+            "BgBb": BgBb, # directional derivative (B.grad)B
             "Vparb": Vparb,
             "Vperb": Vperb,
             "Vper2b": Vper2b,
