@@ -277,7 +277,7 @@ class MDBTracer:
         Zgb = Xgb[:, 2]
         Rgcylb = np.sqrt(Xgb[:, 0] ** 2 + Xgb[:, 1] ** 2)
         Rgtotb = np.sqrt(Xgb[:, 0] ** 2 + Xgb[:, 1] ** 2 + Xgb[:, 2] ** 2)
-        Zgf = Xf[:, 2]
+        Zgf = Xgf[:, 2]
         Rgcylf = np.sqrt(Xgf[:, 0] ** 2 + Xgf[:, 1] ** 2)
         Rgtotf = np.sqrt(Xgf[:, 0] ** 2 + Xgf[:, 1] ** 2 + Xgf[:, 2] ** 2)
 
