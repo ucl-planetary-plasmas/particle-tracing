@@ -22,7 +22,7 @@ class MDBTracer:
         self,
         mdfile: str,
         partype: str,
-        Ep: float,
+        EMeV: float,
         Ri: float,
         ai: float,
         timespec: tuple[float, float, float, float],
@@ -33,7 +33,7 @@ class MDBTracer:
         Args:
             mdfile (str): magnetodisc mat-file filename.
             partype (str): particle type 'p' -> proton, 'e' -> electron.
-            Ep (float): particle energy in MeV.
+            EMeV (float): particle energy in MeV.
             Ri (float): initial particle equatorial position (in planet's radius Rp).
             ai (float): initial particle pitch angle (0..180 degrees).
             timespec (list): defined as tmax = sum(timespec*[1,tc,tb,td])
@@ -45,7 +45,7 @@ class MDBTracer:
         """
         self.mdfile = mdfile
         self.partype = partype
-        self.Ep = float(Ep)
+        self.EMeV = float(EMeV)
         self.Ri = float(Ri)
         self.ai = float(ai)
         self.timespec = np.array(timespec, dtype=float)
@@ -57,7 +57,7 @@ class MDBTracer:
         self.load_data()
 
         # Create particle
-        self.par = Particle(self.partype, self.Ep)
+        self.par = Particle(self.partype, self.EMeV)
 
         # get initial conditions
         (
@@ -81,7 +81,7 @@ class MDBTracer:
         results = self.trace(
             self.X,
             self.mdfile,
-            self.Ep,
+            self.EMeV,
             self.Ri,
             self.ai,
             self.timespec,
@@ -175,7 +175,7 @@ class MDBTracer:
         return Xo, mu, tc, tb, td, lm, rg
 
     def trace(
-        self, Xo, mdfile, Ep, Ri, ai, timespec, Tc, Tb, Td, Lm, savefile, npertc, rg
+        self, Xo, mdfile, EMeV, Ri, ai, timespec, Tc, Tb, Td, Lm, savefile, npertc, rg
     ):
         # Planet's surface
         ts = np.linspace(0, 2 * np.pi, 100)
@@ -409,7 +409,7 @@ class MDBTracer:
             "Be": self.Be,
             "partype": self.partype,
             "par": self.par,
-            "Ep": Ep,
+            "EMeV": EMeV,
             "Ri": Ri,
             "ai": ai,
             "Omega": self.Omega,

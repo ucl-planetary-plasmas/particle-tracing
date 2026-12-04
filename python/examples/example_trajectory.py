@@ -15,7 +15,7 @@ if __name__ == "__main__":
     # particle type (select: p, e, O+, O++, S+, S++, S+++)
     partype = "S+"
     # initial energy (in MeV)
-    Ep = 25
+    EMeV = 25
     # initial equatorial distance (in Jovian radii)
     Ri = 70
     # initial pitch angle (in degrees)
@@ -31,7 +31,7 @@ if __name__ == "__main__":
 
     # The code block below creates a text ("string" in python terminology), based on the parameters above
     runname = (
-        partype + "Ri" + str(Ri) + "_Ep" + str(Ep) + "_ai" + str(ai) + "" + mdisctype
+        partype + "Ri" + str(Ri) + "_EMeV" + str(EMeV) + "_ai" + str(ai) + "" + mdisctype
     )
 
     # This creates the name of the file
@@ -41,7 +41,7 @@ if __name__ == "__main__":
     tracer = MDBTracer(
         mdfile=mdfile,
         partype=partype,
-        Ep=Ep,
+        EMeV=EMeV,
         Ri=Ri,
         ai=ai,
         timespec=timespec,
@@ -68,7 +68,7 @@ if __name__ == "__main__":
     plt.ylabel(r"z ($R_J$)")
     plt.xlim(min(res["Zb"] / res["Re"] + 2), max(res["Zb"] / res["Re"] + 2))
 
-    plt.title(r"Trajectory: {}, E={} MeV, Ri={} RJ, ai={}°".format(partype, Ep, Ri, ai))
+    plt.title(r"Trajectory: {}, E={} MeV, Ri={} RJ, ai={}°".format(partype, EMeV, Ri, ai))
 
     circle1 = plt.Circle((0, 0), 1, color="k")
     plt.gca().add_patch(circle1)
@@ -86,6 +86,6 @@ if __name__ == "__main__":
     plt.legend()
     plt.xlabel("Time (min)")
     plt.ylabel(r"$\alpha$")
-    plt.title("Pitch angle: {}, E={} MeV, Ri={} RJ, ai={}°".format(partype, Ep, Ri, ai))
+    plt.title("Pitch angle: {}, E={} MeV, Ri={} RJ, ai={}°".format(partype, EMeV, Ri, ai))
     # plt.savefig('./plots/pitch_angle'+runname+'.png',bbox_inches="tight")
     plt.show()

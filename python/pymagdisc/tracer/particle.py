@@ -5,7 +5,7 @@ from pymagdisc.tracer.si_constants import e, eV, c, mp, me, amu
 class Particle:
     """Particle used in Boris particle tracer."""
 
-    def __init__(self, partype, Ep):
+    def __init__(self, partype, EMeV):
         if partype == "p":
             self.parname = "proton"
             self.mp = mp  # proton mass kg
@@ -36,16 +36,16 @@ class Particle:
             self.qp = 3 * e
 
         # Basic velocity and energy calculations
-        self.EMeV = Ep * 1e6 * eV  # particle energy in MeV
-        self.vpc = np.sqrt(2 / self.mp * self.EMeV)  # classic velocity
+        self.ke = EMeV * 1e6 * eV  # particle kinetic energy in J
+        self.vpc = np.sqrt(2 * self.ke / self.mp)  # classic velocity
         print(
             f"classic v = {self.vpc:.4g} m/s; E={0.5 * self.mp * self.vpc**2 / (1e6 * eV):.4g} MeV"
         )
 
         self.vpr = (
             c
-            * np.sqrt(self.EMeV * (self.EMeV + 2 * self.mp * c**2))
-            / (self.EMeV + self.mp * c**2)
+            * np.sqrt(self.ke * (self.ke + 2 * self.mp * c**2))
+            / (self.ke + self.mp * c**2)
         )  # relativistic velocity
 
         print(
