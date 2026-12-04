@@ -5,16 +5,18 @@ from scipy.io import savemat
 import matplotlib.pyplot as plt
 
 from pymagdisc.tracer.mdbtracer import MDBTracer
-
+# from ..pymagdisc.tracer.mdbtracer import MDBTracer
 
 if __name__ == "__main__":
     ### Change the following set of parameters
 
     # magnetodisc mat-file (rmp60 for compressed, rmp90 for expanded models)
     mdfile = "jup_mdisc_kh3e7_rmp90.mat"
+    # electric field
+    E = [0, 0, 0]
     # particle type (select: p, e, O+, O++, S+, S++, S+++)
     partype = "S+"
-    # initial energy (in MeV)
+    # initial kinetic energy (in MeV)
     Ep = 25
     # initial equatorial distance (in Jovian radii)
     Ri = 70
@@ -40,6 +42,7 @@ if __name__ == "__main__":
 
     tracer = MDBTracer(
         mdfile=mdfile,
+        efield=E,
         partype=partype,
         Ep=Ep,
         Ri=Ri,
@@ -56,7 +59,7 @@ if __name__ == "__main__":
     results_dir.mkdir(exist_ok=True)
 
     # Save output data
-    output_path = results_dir / f"{savefile}.mat"
+    output_path = results_dir / f"{savefile}"
     savemat(output_path, res)
 
     # Plot the trajectory of the particle
@@ -77,8 +80,8 @@ if __name__ == "__main__":
     plt.show()
 
     for i in range(0, len(res["tb"])):
-        if np.sqrt((res["Zb"][i]) ** 2 + (res["Rcylb"][i]) ** 2) / res["Re"] <= 1.0:
-            print("Particle lost !")
+        if res["Rtotb"][i]<= res["Re"]:
+            print("Particle lost in planet!")
 
     fig = plt.figure(figsize=(4, 4), dpi=120)
     plt.plot(res["tb"] / 60, res["aib"], label="B")
