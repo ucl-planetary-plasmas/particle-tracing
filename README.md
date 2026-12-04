@@ -96,7 +96,7 @@ cd python
 ### Create virtual environment
 
 ```bash id="py_venv
-python3 -m venv .venv
+python -m venv .venv
 ```
 
 ### Activate virtual environment (sh/bash/zsh)
@@ -132,7 +132,7 @@ pip install -e .
 ### Run tests
 
 ```bash id="py_tests"
-pytest
+python -m pytest
 ```
 
 ### Run examples
